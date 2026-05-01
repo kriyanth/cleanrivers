@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donate | Clean Rivers Initiative</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f4f9fb;
+            text-align: center;
+        }
+
+        header {
+            background: #0077b6;
+            color: white;
+            padding: 30px;
+        }
+
+        .container {
+            padding: 40px 20px;
+        }
+
+        .donation-options {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            width: 150px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            background: #e0f7fa;
+        }
+
+        .amount {
+            font-size: 28px;
+            color: #0077b6;
+        }
+
+        .custom {
+            margin-top: 20px;
+        }
+
+        input {
+            padding: 10px;
+            width: 150px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        button {
+            margin-top: 10px;
+            padding: 12px 20px;
+            background: #023e8a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #0077b6;
+        }
+
+        .status {
+            margin-top: 15px;
+            color: #555;
+        }
+
+        footer {
+            margin-top: 40px;
+            background: #03045e;
+            color: white;
+            padding: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>💳 Support Clean Rivers Initiative</h1>
+    <p>Help us monitor and protect rivers using IoT technology</p>
+</header>
+
+<div class="container">
+
+    <h2>Select an Amount</h2>
+
+    <div class="donation-options">
+        <div class="card" onclick="pay(5)">
+            <div class="amount">£5</div>
+            <p>Support sensors</p>
+        </div>
+
+        <div class="card" onclick="pay(10)">
+            <div class="amount">£10</div>
+            <p>Data processing</p>
+        </div>
+
+        <div class="card" onclick="pay(20)">
+            <div class="amount">£20</div>
+            <p>River monitoring</p>
+        </div>
+    </div>
+
+    <div class="custom">
+        <h3>Custom Amount</h3>
+        <input type="number" id="customAmount" placeholder="Enter £ amount">
+        <br>
+        <button onclick="customPay()">Donate Custom Amount</button>
+    </div>
+
+    <div class="status" id="status"></div>
+
+</div>
+
+<footer>
+    <p>🔒 Secure payments powered by Stripe</p>
+</footer>
+
+<script>
+async function pay(amount) {
+    document.getElementById("status").innerText = "Processing...";
+
+    const res = await fetch("/create-checkout-session/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ amount: amount })
+    });
+
+    const data = await res.json();
+
+    window.location.href =
+        "https://checkout.stripe.com/pay/" + data.id;
+}
+
+function customPay() {
+    const amount = document.getElementById("customAmount").value;
+
+    if (!amount || amount <= 0) {
+        alert("Enter a valid amount");
+        return;
+    }
+
+    pay(amount);
+}
+</script>
+
+</body>
+</html>
